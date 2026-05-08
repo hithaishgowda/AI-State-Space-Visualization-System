@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AI State Space Visualization</title>
+
+    <!-- MAIN CSS -->
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- CYTOSCAPE -->
+
+    <script src="https://unpkg.com/cytoscape/dist/cytoscape.min.js"></script>
+
+    <!-- PARTICLES -->
+
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2/tsparticles.bundle.min.js"></script>
+
+    <!-- CHART -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+    <!-- PARTICLE BACKGROUND -->
+
+    <div id="particles-js"></div>
+
+    <div class="container">
+
+        <!-- TITLE -->
+
+        <h1>🤖 AI State Space Visualization</h1>
+
+        <!-- AI THINKING -->
+
+        <div id="thinking">
+
+            <span>🧠 AI analyzing states</span>
+
+            <div class="dots">
+
+                <span></span>
+                <span></span>
+                <span></span>
+
+            </div>
+
+        </div>
+
+        <!-- CONTROLS -->
+
+        <div class="controls">
+
+            <button onclick="runAlgo('/bfs','BFS')">
+
+                Run BFS
+
+            </button>
+
+            <button onclick="runAlgo('/dfs','DFS')">
+
+                Run DFS
+
+            </button>
+
+            <button onclick="runPuzzle()">
+
+                Run 8 Puzzle A*
+
+            </button>
+
+            <button onclick="shufflePuzzle()">
+
+                Shuffle Puzzle
+
+            </button>
+
+        </div>
+
+        <!-- WATER JUG INPUTS -->
+
+        <div class="input-panel">
+
+            <h2>⚙ AI Inputs</h2>
+
+            <div class="inputs">
+
+                <input type="number"
+                       id="jug1"
+                       placeholder="Jug 1 Capacity"
+                       value="4">
+
+                <input type="number"
+                       id="jug2"
+                       placeholder="Jug 2 Capacity"
+                       value="3">
+
+                <input type="number"
+                       id="goal"
+                       placeholder="Goal Amount"
+                       value="2">
+
+            </div>
+
+        </div>
+
+        <!-- PUZZLE INPUTS -->
+
+        <div class="puzzle-inputs">
+
+            <h2>🧩 8 Puzzle Input</h2>
+
+            <div class="grid-input">
+
+                <input type="number" id="p0" value="1">
+                <input type="number" id="p1" value="2">
+                <input type="number" id="p2" value="3">
+
+                <input type="number" id="p3" value="4">
+                <input type="number" id="p4" value="0">
+                <input type="number" id="p5" value="6">
+
+                <input type="number" id="p6" value="7">
+                <input type="number" id="p7" value="5">
+                <input type="number" id="p8" value="8">
+
+            </div>
+
+        </div>
+
+        <!-- LIVE STATS -->
+
+        <div class="stats">
+
+            <div class="card">
+
+                <h3>Algorithm</h3>
+
+                <p id="algo">-</p>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Expanded Nodes</h3>
+
+                <p id="expanded">0</p>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Execution Time</h3>
+
+                <p id="time">0 sec</p>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Path Cost</h3>
+
+                <p id="cost">0</p>
+
+            </div>
+
+        </div>
+
+        <!-- VISUALIZATION -->
+
+        <div id="visualization">
+
+            <!-- WATER JUG -->
+
+            <div class="jug-section">
+
+                <h2>💧 Water Jug Visualization</h2>
+
+                <div class="jugs">
+
+                    <!-- JUG 1 -->
+
+                    <div class="jug-container">
+
+                        <div class="jug"
+                             id="jug4-fill">
+
+                            <span style="left:20%"></span>
+
+                            <span style="left:50%"></span>
+
+                            <span style="left:70%"></span>
+
+                        </div>
+
+                        <span>Jug 1</span>
+
+                    </div>
+
+                    <!-- JUG 2 -->
+
+                    <div class="jug-container">
+
+                        <div class="jug small"
+                             id="jug3-fill">
+
+                            <span style="left:30%"></span>
+
+                            <span style="left:60%"></span>
+
+                        </div>
+
+                        <span>Jug 2</span>
+
+                    </div>
+
+                </div>
+
+                <div id="jug-state"></div>
+
+            </div>
+
+            <!-- PUZZLE -->
+
+            <div class="puzzle-section">
+
+                <h2>🧩 8 Puzzle Visualization</h2>
+
+                <div class="board"
+                     id="board"></div>
+
+            </div>
+
+        </div>
+
+        <!-- AI SEARCH GRAPH -->
+
+        <div class="graph-section">
+
+            <h2>🧠 AI Search Graph</h2>
+
+            <div id="graph"></div>
+
+        </div>
+
+        <!-- SEARCH TREE -->
+
+        <div class="tree-panel">
+
+            <h2>🌳 AI Search Tree</h2>
+
+            <div id="tree"></div>
+
+        </div>
+
+        <!-- EXPLANATION PANEL -->
+
+        <div class="steps-panel">
+
+            <h2>📝 AI Explanation</h2>
+
+            <div id="steps"></div>
+
+        </div>
+
+        <!-- AI ASSISTANT -->
+
+        <div class="assistant-panel">
+
+            <h2>🤖 AI Assistant</h2>
+
+            <div id="assistant-message">
+
+                A* selected the state with
+                lowest heuristic cost.
+
+            </div>
+
+        </div>
+
+        <!-- COMPARISON CHART -->
+
+        <div class="chart-panel">
+
+            <h2>📊 Algorithm Comparison</h2>
+
+            <canvas id="chart"></canvas>
+
+        </div>
+
+    </div>
+
+    <!-- MAIN JAVASCRIPT -->
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        Made by
+        <span>J Hithaish Gowda</span>
+
+        from AIML Department,
+        SJBIT
+
+    </footer>
+
+</body>
+
+</html>
